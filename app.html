@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>YOLO Acne Detection</title>
+
+  <style>
+
+    .about {
+  margin: 40px auto;
+  max-width: 800px;
+  background: #1e293b;
+  padding: 30px;
+  border-radius: 15px;
+  text-align: center;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+}
+
+.about h2 {
+  margin-bottom: 15px;
+}
+
+.about p {
+  color: #cbd5f5;
+  line-height: 1.6;
+}
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #0f172a;
+      color: white;
+      margin: 0;
+    }
+
+    header {
+      text-align: center;
+      padding: 20px;
+      font-size: 22px;
+      font-weight: bold;
+      background: #1e293b;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+    }
+
+    .main {
+      display: flex;
+      justify-content: center;
+      gap: 30px;
+      padding: 40px;
+      flex-wrap: wrap;
+    }
+
+    .card {
+      background: #1e293b;
+      padding: 20px;
+      border-radius: 15px;
+      width: 350px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+    }
+
+    .upload-box {
+      border: 2px dashed #475569;
+      padding: 30px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .upload-box:hover {
+      background: #334155;
+    }
+
+    button {
+      width: 100%;
+      margin-top: 15px;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      background: #3b82f6;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background: #2563eb;
+    }
+
+    img {
+      width: 100%;
+      margin-top: 15px;
+      border-radius: 10px;
+    }
+
+    .status {
+      margin-top: 10px;
+      text-align: center;
+    }
+
+    .count {
+      margin-top: 10px;
+      padding: 10px;
+      background: #334155;
+      border-radius: 10px;
+      text-align: center;
+    }
+
+    .spinner {
+      display: none;
+      margin: 10px auto;
+      border: 4px solid rgba(255,255,255,0.2);
+      border-top: 4px solid white;
+      border-radius: 50%;
+      width: 25px;
+      height: 25px;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      100% { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+Acne Detection
+</header>
+
+<div class="main">
+
+  <div class="card">
+    <h3>Upload Image</h3>
+
+    <div class="upload-box" onclick="document.getElementById('img').click()">
+      Click or drag the image here
+      <input type="file" id="img" hidden onchange="previewImage()">
+    </div>
+
+    <img id="preview">
+
+    <button onclick="kirim()">Detect</button>
+
+    <div class="spinner" id="spinner"></div>
+    <div class="status" id="status"></div>
+  </div>
+
+  <div class="card">
+    <h3>Detection Results</h3>
+
+    <img id="result">
+
+    <div class="count" id="countBox" style="display:none;">
+      <p id="count"></p>
+    </div>
+  </div>
+
+<div class="about">
+  <h2>About</h2>
+  <p>
+  This is an Artificial Intelligence-based acne detection system that uses the YOLO (You Only Look Once) version 11 medium model to automatically identify and count the number of acne lesions on the face; the identified lesions are limited to blackheads, whiteheads, pustules, and papules. This system is not yet perfect because, although it has shown fairly good results, it still has several limitations, particularly in detecting small acne lesions and under complex image conditions.
+  </p>
+</div>
+
+</div>
+
+<script>
+function previewImage() {
+  let file = document.getElementById("img").files[0];
+  let preview = document.getElementById("preview");
+
+  if (file) {
+    preview.src = URL.createObjectURL(file);
+  }
+}
+
+function kirim() {
+  let file = document.getElementById("img").files[0];
+
+  if (!file) {
+    alert("Pilih gambar dulu!");
+    return;
+  }
+
+  let status = document.getElementById("status");
+  let spinner = document.getElementById("spinner");
+  let countText = document.getElementById("count");
+  let countBox = document.getElementById("countBox");
+
+  status.innerText = "Processing...";
+  spinner.style.display = "block";
+
+  let formData = new FormData();
+  formData.append("image", file);
+
+  fetch("http://127.0.0.1:5000/predict", {
+    method: "POST",
+    body: formData
+  })
+  .then(res => res.json())
+  .then(data => {
+    spinner.style.display = "none";
+
+    document.getElementById("result").src =
+      "data:image/jpeg;base64," + data.image;
+
+    countText.innerText = "number of pimples: " + data.count;
+    countBox.style.display = "block";
+
+    status.innerText = "Detection complete ✅";
+  })
+  .catch(err => {
+    spinner.style.display = "none";
+    status.innerText = "Error ❌";
+    console.error(err);
+  });
+}
+</script>
+
+</body>
+</html>
